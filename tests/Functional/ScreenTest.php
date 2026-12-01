@@ -476,7 +476,8 @@ final class ScreenTest extends TestCase
 
         $label = $crawler->filterXPath('//nav[@id="showcase-menu"]//a[contains(@href, "CompanyBuyers")]/span[contains(@class, "showcase-menu-label")]');
         self::assertCount(1, $label);
-        self::assertSame('Company<wbr>Buyers<wbr>Account<wbr>Overview<wbr>Summary', $label->html());
+        // DomCrawler 8.2 writes the void element back as <wbr></wbr>.
+        self::assertSame('Company<wbr>Buyers<wbr>Account<wbr>Overview<wbr>Summary', str_replace('</wbr>', '', $label->html()));
         $style = $this->asset((string) $crawler->filterXPath('//link[@rel="stylesheet"]')->attr('href'));
         self::assertMatchesRegularExpression('/\.showcase-menu-label \{[^}]*min-width: 0;[^}]*overflow-wrap: anywhere;/', $style);
         self::assertMatchesRegularExpression('/\.showcase-menu \.showcase-badge \{[^}]*flex: none;/', $style);

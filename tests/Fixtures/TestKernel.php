@@ -28,6 +28,7 @@ use Symfony\Bundle\SecurityBundle\SecurityBundle;
 use Symfony\Bundle\TwigBundle\Command\LintCommand;
 use Symfony\Bundle\TwigBundle\TwigBundle;
 use Symfony\Component\Config\Loader\LoaderInterface;
+use Symfony\Component\DependencyInjection\Compiler\CompilerPassInterface;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 use Symfony\Component\Filesystem\Filesystem;
@@ -39,7 +40,7 @@ use Symfony\UX\TwigComponent\TwigComponentBundle;
 
 use function Symfony\Component\DependencyInjection\Loader\Configurator\service;
 
-final class TestKernel extends Kernel
+final class TestKernel extends Kernel implements CompilerPassInterface
 {
     use MicroKernelTrait;
 
@@ -118,6 +119,21 @@ final class TestKernel extends Kernel
     public function getLogDir(): string
     {
         return sys_get_temp_dir().'/ux-showcase-tests/'.$this->variant().'/log';
+    }
+
+    public function process(ContainerBuilder $container): void
+    {
+        // The `validator` stub stands for no validator, but from Symfony 8.2 it keeps the services that need a real one.
+        if (!$container->hasDefinition('validator') || \stdClass::class !== $container->getDefinition('validator')->getClass()) {
+            return;
+        }
+        foreach ($container->findTaggedServiceIds('container.remove_if_missing') as $id => $tags) {
+            foreach ($tags as $tag) {
+                if (\is_array($tag) && 'validator' === ($tag['service'] ?? null)) {
+                    $container->removeDefinition($id);
+                }
+            }
+        }
     }
 
     protected function configureContainer(ContainerConfigurator $container, LoaderInterface $loader, ContainerBuilder $builder): void
