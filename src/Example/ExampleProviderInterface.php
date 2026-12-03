@@ -16,7 +16,7 @@ namespace OpenStudio\UxShowcaseBundle\Example;
 /**
  * Autoconfigured (tag `ux_showcase.example_provider`). A provider returned by a library
  * (ComponentLibraryInterface::getExampleProviders()) feeds that library; a provider registered as a service feeds every
- * library that lists the component of an example.
+ * library that lists the component of an example, and the library a documentation page names (Example::$library).
  *
  * @api
  */

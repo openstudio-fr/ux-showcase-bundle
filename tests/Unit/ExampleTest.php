@@ -73,6 +73,24 @@ final class ExampleTest extends TestCase
         new Example(null, 'a', source: 'x', group: 'Foundations', status: ComponentStatus::Hidden);
     }
 
+    public function testADocumentationPageMayNameItsLibraryAndNamesNoneByDefault(): void
+    {
+        self::assertSame('flexy', (new Example(null, 'a', source: 'x', group: 'CMS', library: 'flexy'))->library);
+        self::assertNull((new Example(null, 'a', source: 'x', group: 'CMS'))->library);
+    }
+
+    public function testOnlyADocumentationPageNamesItsLibrary(): void
+    {
+        $this->expectExceptionMessage('The example "a" has a component: only a documentation page names its library.');
+        new Example('Demo:Button', 'a', library: 'flexy');
+    }
+
+    public function testTheLibraryOfADocumentationPageIsALibraryName(): void
+    {
+        $this->expectExceptionMessage('The documentation page "a" names the library "Flexy", which is not a library name: lowercase letters, digits and single dashes only.');
+        new Example(null, 'a', source: 'x', group: 'CMS', library: 'Flexy');
+    }
+
     public function testLiteralsOfTheGeneratedCode(): void
     {
         self::assertSame("{ a: 1, 'k-1': [1.0, 2.5, true, null], e: [] }", ExampleCodeGenerator::literal(['a' => 1, 'k-1' => [1.0, 2.5, true, null], 'e' => []]));

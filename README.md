@@ -389,6 +389,17 @@ registry is first used, with a message that names it. Another source of examples
 `ExampleProviderInterface`: registered as a service, it feeds every library that lists the component of an example;
 returned by `getExampleProviders()` of a library, it feeds that library only.
 
+A documentation page that a provider registered as a service yields names its library, since it has no component to
+find one by. This is how a module gives pages to a library it does not declare (a CMS to the library of a theme):
+
+```php
+yield new Example(null, 'sections', title: 'All sections', source: '{{ include("@Cms/showcase/sections.html.twig") }}', group: 'CMS', library: 'flexy');
+```
+
+The page is listed under its group in that library. A page of a library the site does not have is left out, so the
+module works on sites with and without it; a page that names no library fails, as does a page that a provider of a
+library assigns to another one.
+
 ### Wrapper and preview options
 
 A wrapper is a Twig template declared once per library (a root modal controller, a live component the examples need).
