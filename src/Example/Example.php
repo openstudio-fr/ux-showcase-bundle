@@ -21,7 +21,8 @@ use OpenStudio\UxShowcaseBundle\Library\ComponentStatus;
  * - Component example: `component`, `props` (plain data), `content` (markup between the tags of the component, named
  *   blocks included as `<twig:block name="…">`).
  * - Free example: `source` (a Twig snippet, no props, no form). With a `component`, it is listed among its examples;
- *   without, it is a documentation page and `group` says where it is listed.
+ *   without, it is a documentation page and `group` says where it is listed. A documentation page that a shared provider
+ *   yields names its `library`.
  *
  * @api
  */
@@ -37,6 +38,7 @@ final readonly class Example
      * @param string|null          $title     defaults to the slug, capitalised
      * @param ComponentStatus|null $status    documentation page only: an optional badge (Ready, Waiting) in the index, the menu and the page; null = none
      * @param array<string, mixed> $props     scalars, nulls and arrays of them only: the form is filled from it and the code generated from it
+     * @param string|null          $library   documentation page only: the library it belongs to, required from a shared provider (a page of a library the site does not have is left out)
      */
     public function __construct(
         public ?string $component,
@@ -48,6 +50,7 @@ final readonly class Example
         public ?string $group = null,
         public PreviewOptions $preview = new PreviewOptions(),
         public ?ComponentStatus $status = null,
+        public ?string $library = null,
     ) {
         if (1 !== preg_match(self::SLUG_PATTERN, $slug)) {
             throw new \InvalidArgumentException(\sprintf('The example slug "%s" is not valid: lowercase letters, digits and single dashes only.', $slug));
@@ -65,6 +68,14 @@ final readonly class Example
 
         if (null !== $status && null !== $component) {
             throw new \InvalidArgumentException(\sprintf('The example "%s" has a component: only a documentation page has a status.', $slug));
+        }
+
+        if (null !== $library && null !== $component) {
+            throw new \InvalidArgumentException(\sprintf('The example "%s" has a component: only a documentation page names its library.', $slug));
+        }
+
+        if (null !== $library && 1 !== preg_match(self::SLUG_PATTERN, $library)) {
+            throw new \InvalidArgumentException(\sprintf('The documentation page "%s" names the library "%s", which is not a library name: lowercase letters, digits and single dashes only.', $slug, $library));
         }
 
         if (ComponentStatus::Hidden === $status) {

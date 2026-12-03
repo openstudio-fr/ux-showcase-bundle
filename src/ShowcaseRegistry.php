@@ -242,6 +242,9 @@ final class ShowcaseRegistry
                     if (null !== $example->component && !isset($components[$name][$example->component])) {
                         throw UnknownComponentException::forExample($example->slug, $example->component, $name);
                     }
+                    if (null !== $example->library && $name !== $example->library) {
+                        throw new ShowcaseException(\sprintf('The documentation page "%s" names the library "%s" but comes from a provider of the library "%s".', $example->slug, $example->library, $name));
+                    }
                     $this->add($name, $example);
                 }
             }
@@ -250,7 +253,15 @@ final class ShowcaseRegistry
         foreach ($this->sharedExampleProviders as $provider) {
             foreach ($provider->getExamples() as $example) {
                 if (null === $example->component) {
-                    throw new ShowcaseException(\sprintf('The example "%s" has no component and comes from a shared provider: a documentation page belongs to one library, declare it in its provider.', $example->slug));
+                    if (null === $example->library) {
+                        throw new ShowcaseException(\sprintf('The documentation page "%s" comes from a shared provider and names no library: pass the name of its library (library: \'…\'), or declare it in the provider of that library.', $example->slug));
+                    }
+                    // A module yields its pages on every site it is installed on, with or without their library.
+                    if (isset($components[$example->library])) {
+                        $this->add($example->library, $example);
+                    }
+
+                    continue;
                 }
                 $listed = false;
                 foreach ($components as $name => $references) {
