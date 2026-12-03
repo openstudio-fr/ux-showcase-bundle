@@ -17,8 +17,9 @@ use OpenStudio\UxShowcaseBundle\Example\Example;
 
 /**
  * Gives the address the values a visitor tries on an example are posted to. The package implements it with a signed
- * address (SignedPreviewUrlGenerator) and a host replaces it by aliasing this interface to its own service, which then
- * owns the route it points to.
+ * address (SignedPreviewUrlGenerator). A library with a preview of its own decorates this interface, answers for itself
+ * and hands the other libraries to the inner service; its service then owns the route it points to. An alias replaces
+ * the preview of every library.
  *
  * @api
  */
