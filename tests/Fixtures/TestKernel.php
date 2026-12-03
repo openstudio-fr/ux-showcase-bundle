@@ -48,7 +48,7 @@ final class TestKernel extends Kernel implements CompilerPassInterface
      * @param array<string, mixed>       $showcaseConfiguration
      * @param list<class-string>         $checkRequestFactories classes registered as request factories of the check command, autoconfigured
      * @param list<array<string, mixed>> $extraConfigurations   further ux_showcase configurations, merged after the first as a bundle that prepends would
-     * @param list<class-string>         $extraServices         further classes registered as services, autoconfigured, as a module of the application registers them
+     * @param list<class-string>         $extraServices         further classes registered as services, autowired and autoconfigured, as a module of the application registers them
      */
     public function __construct(
         bool $debug,
@@ -184,7 +184,7 @@ final class TestKernel extends Kernel implements CompilerPassInterface
         }
 
         foreach ($this->extraServices as $class) {
-            $services->set($class)->autoconfigure();
+            $services->set($class)->autowire()->autoconfigure();
         }
 
         if ($this->withLibrary) {

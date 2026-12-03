@@ -124,7 +124,7 @@ return static function (ContainerConfigurator $container): void {
     $services->set(ExampleRenderer::class)
         ->args([service('twig'), service(ExampleCodeGenerator::class), service(PreviewOptionsResolver::class)]);
 
-    // The preview of the values a visitor tried. A host replaces the address by aliasing PreviewUrlGeneratorInterface.
+    // The preview of the values a visitor tried. A library with its own preview decorates PreviewUrlGeneratorInterface.
     $services->set(SignedPreviewUrlGenerator::class)->args([service('router'), param('kernel.secret')]);
     $services->alias(PreviewUrlGeneratorInterface::class, SignedPreviewUrlGenerator::class);
     $services->set(PreviewRequestGuard::class)->args([service('security.csrf.token_manager')->nullOnInvalid()]);
