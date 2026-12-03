@@ -48,6 +48,7 @@ final class TestKernel extends Kernel implements CompilerPassInterface
      * @param array<string, mixed>       $showcaseConfiguration
      * @param list<class-string>         $checkRequestFactories classes registered as request factories of the check command, autoconfigured
      * @param list<array<string, mixed>> $extraConfigurations   further ux_showcase configurations, merged after the first as a bundle that prepends would
+     * @param list<class-string>         $extraServices         further classes registered as services, autoconfigured, as a module of the application registers them
      */
     public function __construct(
         bool $debug,
@@ -57,6 +58,7 @@ final class TestKernel extends Kernel implements CompilerPassInterface
         bool $cleanCache = true,
         private readonly array $checkRequestFactories = [],
         private readonly array $extraConfigurations = [],
+        private readonly array $extraServices = [],
     ) {
         parent::__construct('test', $debug);
 
@@ -181,6 +183,10 @@ final class TestKernel extends Kernel implements CompilerPassInterface
             $services->set($factory)->autoconfigure();
         }
 
+        foreach ($this->extraServices as $class) {
+            $services->set($class)->autoconfigure();
+        }
+
         if ($this->withLibrary) {
             $library = __DIR__.'/Library';
             $container->extension('twig', ['paths' => [$library.'/templates']]);
@@ -223,6 +229,6 @@ final class TestKernel extends Kernel implements CompilerPassInterface
 
     private function variant(): string
     {
-        return hash('xxh3', serialize([$this->debug, $this->showcaseConfiguration, $this->withSecurity, $this->withLibrary, $this->checkRequestFactories, $this->extraConfigurations]));
+        return hash('xxh3', serialize([$this->debug, $this->showcaseConfiguration, $this->withSecurity, $this->withLibrary, $this->checkRequestFactories, $this->extraConfigurations, $this->extraServices]));
     }
 }
