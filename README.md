@@ -556,7 +556,28 @@ The component page lets a visitor try other prop values: the form is described i
 | `ux_showcase_preview_link` | GET `/{library}/{component}/{slug}/preview-link` | JSON `{url, token, expires}`: a fresh signed address and the CSRF token. A page left open more than an hour asks here for new ones. |
 | `ux_showcase_preview_try` | POST `/{library}/{component}/{slug}/preview?locale=&expires=&signature=` | the example drawn again, in the bare page, with the posted values |
 
-The POST has the path of the bare page (GET) of the example; the query is what `PreviewUrlGeneratorInterface::generate($library, $example, $locale)` gives. The default implementation signs library, component, slug, locale and expiry (HMAC-SHA256, key derived from `kernel.secret` for this use only, one hour, `hash_equals`). A host replaces the address by aliasing `OpenStudio\UxShowcaseBundle\Preview\PreviewUrlGeneratorInterface` to its own service, which then owns the route.
+The POST has the path of the bare page (GET) of the example; the query is what `PreviewUrlGeneratorInterface::generate($library, $example, $locale)` gives. The default implementation signs library, component, slug, locale and expiry (HMAC-SHA256, key derived from `kernel.secret` for this use only, one hour, `hash_equals`). A library can be tried on a preview of its own, for instance one drawn through the theme of the site: decorate `OpenStudio\UxShowcaseBundle\Preview\PreviewUrlGeneratorInterface`, answer for your library and hand every other one to the inner service, which keeps their signed preview. Your service then owns the route it points to, and its checks.
+
+```php
+#[AsDecorator(PreviewUrlGeneratorInterface::class)]
+final readonly class CmsPreviewUrls implements PreviewUrlGeneratorInterface
+{
+    public function __construct(#[AutowireDecorated] private PreviewUrlGeneratorInterface $inner, private UrlGeneratorInterface $urls)
+    {
+    }
+
+    public function generate(string $library, Example $example, string $locale): string
+    {
+        if ('cms' !== $library) {
+            return $this->inner->generate($library, $example, $locale);
+        }
+
+        return $this->urls->generate('cms_component_preview', ['name' => $example->component, '_locale' => $locale]);
+    }
+}
+```
+
+Aliasing the interface to your service instead replaces the preview of every library of the site.
 
 Order of the checks: access service (404 outside it, as everywhere), signature (404 when wrong, altered or expired), origin then CSRF token (403), values (422).
 
